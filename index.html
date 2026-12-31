@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>月老許願防漏洞審查師 v2.0</title>
+  <!-- 引入 Marked.js 用於漂亮渲染 Markdown 表格與條列 -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --primary: #b83b3b;       /* 霞海月老紅 */
+      --primary-dark: #8f2929;
+      --gold: #c89d54;          /* 香檳金點綴 */
+      --bg: #faf7f5;
+      --card: #ffffff;
+      --text: #2d2926;
+      --muted: #78716c;
+      --border: #e7e2dd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部標題與進度條 */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      z-index: 10;
+    }
+    .header-top {
+      max-width: 860px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--primary);
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #f3efec; color: var(--text); }
+
+    /* 5 階段進度導覽 */
+    .stepper {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .step {
+      text-align: center;
+      font-size: 12px;
+      padding: 6px 4px;
+      border-radius: 6px;
+      background: #f3efec;
+      color: var(--muted);
+      font-weight: 500;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(184, 59, 59, 0.25);
+    }
+    .step.done {
+      background: #f5e6e6;
+      color: var(--primary-dark);
+    }
+
+    /* 登入設定遮罩 */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 41, 38, 0.65);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border-top: 5px solid var(--primary);
+    }
+    .login-card h2 { color: var(--primary); margin-bottom: 8px; font-size: 20px; }
+    .login-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .start-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .start-btn:hover { background: var(--primary-dark); }
+
+    /* 對話主區域 */
+    #chatContainer {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-row.user { align-self: flex-end; }
+    .msg-row.model { align-self: flex-start; width: 100%; max-width: 92%; }
+
+    .bubble {
+      padding: 14px 18px;
+      border-radius: 14px;
+      line-height: 1.65;
+      font-size: 15px;
+      position: relative;
+      word-wrap: break-word;
+    }
+    .msg-row.user .bubble {
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+    .msg-row.model .bubble {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      padding-top: 36px;
+    }
+
+    /* AI 氣泡右上角複製按鈕 */
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: #f5f2ef;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #ebe5df; color: var(--text); }
+
+    /* Markdown 內部樣式優化 */
+    .bubble h1, .bubble h2, .bubble h3 { color: var(--primary-dark); margin: 14px 0 8px 0; font-size: 16px; }
+    .bubble p { margin-bottom: 10px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul, .bubble ol { margin: 8px 0 12px 22px; }
+    .bubble li { margin-bottom: 5px; }
+    .bubble blockquote {
+      background: #fff8eb;
+      border-left: 4px solid var(--gold);
+      padding: 10px 14px;
+      margin: 10px 0;
+      border-radius: 0 8px 8px 0;
+      color: #5c4318;
+      font-size: 14px;
+    }
+    .bubble table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    .bubble th, .bubble td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .bubble th { background: #f8f4f0; color: var(--primary-dark); }
+    .bubble code { background: #f3efec; padding: 2px 5px; border-radius: 4px; font-size: 13px; }
+    .bubble pre {
+      background: #2d2926;
+      color: #f8f8f2;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .bubble pre code { background: transparent; color: inherit; padding: 0; }
+
+    /* 底部輸入框區 */
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .input-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      max-height: 160px;
+      min-height: 44px;
+      line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--primary); }
+    #sendBtn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 20px;
+      height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #sendBtn:disabled { background: #ccc5be; cursor: not-allowed; }
+    .typing { color: var(--muted); font-size: 13px; font-style: italic; padding: 4px 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- 開場登入設定視窗 -->
+  <div id="loginOverlay">
+    <div class="login-card">
+      <h2>🏮 月老許願防漏洞審查師</h2>
+      <p>透過 22 階段循序訪談與紅隊攻防，幫你把理想條件寫清楚、抓出字面諧音漏洞，產出零漏項正式許願稿。</p>
+      <div class="form-group">
+        <label>你的稱呼（供團隊紀錄歸檔）</label>
+        <input type="text" id="userNameInput" placeholder="例如：小陳 / Alex">
+      </div>
+      <div class="form-group">
+        <label>團隊通行碼</label>
+        <input type="password" id="accessCodeInput" placeholder="請輸入通行碼">
+      </div>
+      <div class="form-group">
+        <label>啟動方式</label>
+        <select id="startMode">
+          <option value="interview">從頭開始（22 階段一問一答引導）</option>
+          <option value="draft">我已有許願草稿，想先直接抓漏洞</option>
+        </select>
+      </div>
+      <button class="start-btn" onclick="startSession()">開始審查之旅</button>
+    </div>
+  </div>
+
+  <!-- 頂部導覽與進度條 -->
+  <header>
+    <div class="header-top">
+      <div class="brand">🏮 月老許願防漏洞審查師 v2.0</div>
+      <button class="reset-btn" onclick="resetSession()">重新開始</button>
+    </div>
+    <div class="stepper">
+      <div class="step active" id="step-1">1. 基本條件</div>
+      <div class="step" id="step-2">2. 親密人格</div>
+      <div class="step" id="step-3">3. 現實家庭</div>
+      <div class="step" id="step-4">4. 紅隊視覺</div>
+      <div class="step" id="step-5">5. 終極許願稿</div>
+    </div>
+  </header>
+
+  <!-- 對話訊息區 -->
+  <main id="chatContainer"></main>
+
+  <!-- 底部輸入區 -->
+  <footer>
+    <div class="input-wrap">
+      <textarea id="userInput" rows="1" placeholder="輸入你的回答（Enter 送出，Shift+Enter 換行）..." onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+      <button id="sendBtn" onclick="sendMessage()">送出</button>
+    </div>
+  </footer>
+
+  <script>
+    // 已填入你的 Google Apps Script 部署網址
+    const GAS_URL = "https://script.google.com/macros/s/AKfycby6ZB804IDHIQ0hmFVSHDWSLb_9NOiKnV8TE-BW_qJBlbnMBQF25n181zE8ze3UgEjL/exec";
+
+    let sessionId = "";
+    let userName = "";
+    let accessCode = "";
+    let chatHistory = []; // 儲存完整對話陣列 [{role: 'user'|'model', text: '...'}]
+    let isLoading = false;
+
+    function startSession() {
+      userName = document.getElementById("userNameInput").value.trim();
+      accessCode = document.getElementById("accessCodeInput").value.trim();
+      const mode = document.getElementById("startMode").value;
+
+      if (!userName || !accessCode) {
+        alert("請填寫稱呼與團隊通行碼。");
+        return;
+      }
+
+      // 產生唯一訪談編號
+      sessionId = "SES-" + Date.now().toString(36).toUpperCase();
+      document.getElementById("loginOverlay").style.display = "none";
+
+      // 根據選擇的啟動方式發送第一則觸發訊息
+      const initialPrompt = mode === "interview"
+        ? "你好，我想拜月老求姻緣，請依照 22 階段 SOP 啟動訪談，從第一題開始問我。"
+        : "你好，我已經寫好一份月老許願條件草稿，請先幫我做一輪紅隊抓漏洞，我接下來會把草稿貼給你。";
+
+      sendSystemTrigger(initialPrompt);
+    }
+
+    function resetSession() {
+      if (confirm("確定要清除目前對話並重新開始一場新的審查嗎？")) {
+        chatHistory = [];
+        document.getElementById("chatContainer").innerHTML = "";
+        updateStepper(1);
+        document.getElementById("loginOverlay").style.display = "flex";
+      }
+    }
+
+    function updateStepper(stage) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`step-${i}`);
+        el.classList.remove("active", "done");
+        if (i < stage) el.classList.add("done");
+        if (i === stage) el.classList.add("active");
+      }
+    }
+
+    function appendMessage(role, text) {
+      const container = document.getElementById("chatContainer");
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      if (role === "model") {
+        // 加上右上角一鍵複製按鈕
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "複製內容";
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(text);
+          copyBtn.textContent = "已複製 ✓";
+          setTimeout(() => { copyBtn.textContent = "複製內容"; }, 1800);
+        };
+        bubble.appendChild(copyBtn);
+
+        const contentDiv = document.createElement("div");
+        contentDiv.innerHTML = marked.parse(text);
+        bubble.appendChild(contentDiv);
+      } else {
+        bubble.textContent = text;
+      }
+
+      row.appendChild(bubble);
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping() {
+      const container = document.getElementById("chatContainer");
+      const typing = document.createElement("div");
+      typing.id = "typingIndicator";
+      typing.className = "typing";
+      typing.textContent = "月老審查師正在分析條件與比對漏洞庫...";
+      container.appendChild(typing);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById("typingIndicator");
+      if (el) el.remove();
+    }
+
+    async function sendSystemTrigger(triggerText) {
+      chatHistory.push({ role: "user", text: triggerText });
+      await callBackend();
+    }
+
+    async function sendMessage() {
+      if (isLoading) return;
+      const inputEl = document.getElementById("userInput");
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      inputEl.value = "";
+      inputEl.style.height = "44px";
+
+      appendMessage("user", text);
+      chatHistory.push({ role: "user", text: text });
+
+      await callBackend();
+    }
+
+    async function callBackend() {
+      isLoading = true;
+      document.getElementById("sendBtn").disabled = true;
+      showTyping();
+
+      try {
+        const response = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            sessionId: sessionId,
+            userName: userName,
+            accessCode: accessCode,
+            history: chatHistory
+          })
+        });
+
+        const data = await response.json();
+        hideTyping();
+
+        if (data.status === "success") {
+          chatHistory.push({ role: "model", text: data.reply });
+          appendMessage("model", data.reply);
+          if (data.stage) updateStepper(data.stage);
+        } else {
+          appendMessage("model", `⚠️ **發生錯誤**：${data.message}`);
+          // 若通行碼錯誤，允許重新整理登入
+          if (data.message.includes("通行碼")) {
+            setTimeout(() => { document.getElementById("loginOverlay").style.display = "flex"; }, 1500);
+          }
+        }
+      } catch (err) {
+        hideTyping();
+        appendMessage("model", `⚠️ **連線異常**：無法連接至後端伺服器（${err.message}）。請確認網路狀態或 Apps Script 部署權限。`);
+      } finally {
+        isLoading = false;
+        document.getElementById("sendBtn").disabled = false;
+        document.getElementById("userInput").focus();
+      }
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function autoResize(el) {
+      el.style.height = "44px";
+      el.style.height = Math.min(el.scrollHeight, 160) + "px";
+    }
+  </script>
+</body>
+</html>
