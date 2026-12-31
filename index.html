@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>月老許願防漏洞審查師 v2.0</title>
-  <!-- 引入 Marked.js 用於漂亮渲染 Markdown 表格與條列 -->
+  <title>月老祈願便利屋｜許願防歪健檢</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
-      --primary: #b83b3b;       /* 霞海月老紅 */
+      --primary: #b83b3b;
       --primary-dark: #8f2929;
-      --gold: #c89d54;          /* 香檳金點綴 */
+      --gold: #c89d54;
       --bg: #faf7f5;
       --card: #ffffff;
       --text: #2d2926;
@@ -28,7 +27,6 @@
       flex-direction: column;
     }
 
-    /* 頂部標題與進度條 */
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -42,27 +40,37 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      font-weight: 700;
-      font-size: 17px;
-      color: var(--primary);
+      flex-wrap: wrap;
     }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16.5px; color: var(--primary); }
+    .user-badge { font-size: 12.5px; color: var(--muted); background: #f3efec; padding: 4px 10px; border-radius: 20px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .pause-btn {
+      background: #fff8eb;
+      border: 1px solid var(--gold);
+      color: #7c581d;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pause-btn:hover { background: #faefd9; }
+    .pause-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .reset-btn {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 5px 12px;
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 13px;
       cursor: pointer;
     }
     .reset-btn:hover { background: #f3efec; color: var(--text); }
 
-    /* 5 階段進度導覽 */
     .stepper {
       max-width: 860px;
       margin: 0 auto;
@@ -83,23 +91,15 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .step.active {
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      box-shadow: 0 2px 4px rgba(184, 59, 59, 0.25);
-    }
-    .step.done {
-      background: #f5e6e6;
-      color: var(--primary-dark);
-    }
+    .step.active { background: var(--primary); color: #fff; font-weight: 700; box-shadow: 0 2px 4px rgba(184, 59, 59, 0.25); }
+    .step.done { background: #f5e6e6; color: var(--primary-dark); }
 
-    /* 登入設定遮罩 */
+    /* 驗證遮罩 */
     #loginOverlay {
       position: fixed;
       inset: 0;
-      background: rgba(45, 41, 38, 0.65);
-      backdrop-filter: blur(3px);
+      background: rgba(45, 41, 38, 0.72);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -109,22 +109,58 @@
     .login-card {
       background: var(--card);
       width: 100%;
-      max-width: 420px;
-      padding: 28px;
+      max-width: 440px;
+      padding: 26px;
       border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
       border-top: 5px solid var(--primary);
     }
-    .login-card h2 { color: var(--primary); margin-bottom: 8px; font-size: 20px; }
-    .login-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
-    .form-group { margin-bottom: 14px; }
+    .login-card h2 { color: var(--primary); margin-bottom: 6px; font-size: 20px; }
+    .login-card .subtitle { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin-bottom: 16px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: #f3efec;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .form-group { margin-bottom: 13px; }
     .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
     .form-group input, .form-group select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14.5px;
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .line-notice {
+      background: #f3efec;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--text);
+      margin-top: 14px;
+      line-height: 1.5;
     }
     .start-btn {
       width: 100%;
@@ -133,14 +169,14 @@
       border: none;
       padding: 12px;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .start-btn:hover { background: var(--primary-dark); }
+    .start-btn:disabled { background: #ccc5be; cursor: not-allowed; }
 
-    /* 對話主區域 */
     #chatContainer {
       flex: 1;
       overflow-y: auto;
@@ -178,7 +214,6 @@
       padding-top: 36px;
     }
 
-    /* AI 氣泡右上角複製按鈕 */
     .copy-btn {
       position: absolute;
       top: 8px;
@@ -193,7 +228,6 @@
     }
     .copy-btn:hover { background: #ebe5df; color: var(--text); }
 
-    /* Markdown 內部樣式優化 */
     .bubble h1, .bubble h2, .bubble h3 { color: var(--primary-dark); margin: 14px 0 8px 0; font-size: 16px; }
     .bubble p { margin-bottom: 10px; }
     .bubble p:last-child { margin-bottom: 0; }
@@ -208,42 +242,12 @@
       color: #5c4318;
       font-size: 14px;
     }
-    .bubble table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 14px;
-    }
-    .bubble th, .bubble td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-    }
+    .bubble table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
     .bubble th { background: #f8f4f0; color: var(--primary-dark); }
-    .bubble code { background: #f3efec; padding: 2px 5px; border-radius: 4px; font-size: 13px; }
-    .bubble pre {
-      background: #2d2926;
-      color: #f8f8f2;
-      padding: 12px;
-      border-radius: 8px;
-      overflow-x: auto;
-      margin: 10px 0;
-    }
-    .bubble pre code { background: transparent; color: inherit; padding: 0; }
 
-    /* 底部輸入框區 */
-    footer {
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 12px 20px;
-    }
-    .input-wrap {
-      max-width: 860px;
-      margin: 0 auto;
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
+    footer { background: var(--card); border-top: 1px solid var(--border); padding: 12px 20px; }
+    .input-wrap { max-width: 860px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; }
     textarea {
       flex: 1;
       border: 1px solid var(--border);
@@ -275,49 +279,81 @@
 </head>
 <body>
 
-  <!-- 開場登入設定視窗 -->
+  <!-- 驗證遮罩 -->
   <div id="loginOverlay">
     <div class="login-card">
-      <h2>🏮 月老許願防漏洞審查師</h2>
-      <p>透過 22 階段循序訪談與紅隊攻防，幫你把理想條件寫清楚、抓出字面諧音漏洞，產出零漏項正式許願稿。</p>
-      <div class="form-group">
-        <label>你的稱呼（供團隊紀錄歸檔）</label>
-        <input type="text" id="userNameInput" placeholder="例如：小陳 / Alex">
+      <h2>🏮 月老祈願便利屋</h2>
+      <p class="subtitle">透過 22 階段一對一訪談與「許願防歪健檢」，把心中理想伴侶條件精準翻譯給月老。</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('activate', this)">1. 首次啟用</button>
+        <button class="tab-btn" onclick="switchTab('resume', this)">2. 接續進度</button>
       </div>
-      <div class="form-group">
-        <label>團隊通行碼</label>
-        <input type="password" id="accessCodeInput" placeholder="請輸入通行碼">
+
+      <!-- 分頁 1：首次啟用 -->
+      <div id="tab-activate" class="tab-panel active">
+        <div class="form-group">
+          <label>一次性通行金鑰（由 LINE 官方帳號取得）</label>
+          <input type="text" id="actCode" placeholder="例如：YL-8K92P4">
+        </div>
+        <div class="form-group">
+          <label>設定您的個人保密密碼（至少 4 碼）</label>
+          <input type="password" id="actPwd" placeholder="請自設密碼，供下次接續進度使用">
+          <div class="hint">🔒 金鑰啟用後即與您的保密密碼綁定，他人無法重複使用。</div>
+        </div>
+        <div class="form-group">
+          <label>您的稱呼</label>
+          <input type="text" id="actName" placeholder="例如：小陳">
+        </div>
+        <div class="form-group">
+          <label>啟動方式</label>
+          <select id="startMode">
+            <option value="interview">從頭開始（22 階段一問一答引導）</option>
+            <option value="draft">我已有許願草稿，想先直接做許願防歪健檢</option>
+          </select>
+        </div>
+        <button class="start-btn" id="btnActivate" onclick="handleActivate()">啟用並建立專屬檔案</button>
+        <div class="line-notice">
+          💡 尚未取得通行金鑰？請加入「月老祈願便利屋」LINE 官方帳號並輸入 <strong>【申請通行金鑰】</strong>。
+        </div>
       </div>
-      <div class="form-group">
-        <label>啟動方式</label>
-        <select id="startMode">
-          <option value="interview">從頭開始（22 階段一問一答引導）</option>
-          <option value="draft">我已有許願草稿，想先直接抓漏洞</option>
-        </select>
+
+      <!-- 分頁 2：接續進度 -->
+      <div id="tab-resume" class="tab-panel">
+        <div class="form-group">
+          <label>您的專屬通行金鑰</label>
+          <input type="text" id="resCode" placeholder="請輸入當初使用的通行金鑰">
+        </div>
+        <div class="form-group">
+          <label>您自設的個人保密密碼</label>
+          <input type="password" id="resPwd" placeholder="請輸入您設定的保密密碼">
+          <div class="hint">📂 驗證通過後將自動還原您上次中斷前的對話與進度。</div>
+        </div>
+        <button class="start-btn" id="btnResume" onclick="handleResume()">解鎖並接續上次進度</button>
       </div>
-      <button class="start-btn" onclick="startSession()">開始審查之旅</button>
     </div>
   </div>
 
   <!-- 頂部導覽與進度條 -->
   <header>
     <div class="header-top">
-      <div class="brand">🏮 月老許願防漏洞審查師 v2.0</div>
-      <button class="reset-btn" onclick="resetSession()">重新開始</button>
+      <div class="brand">🏮 月老祈願便利屋 <span class="user-badge" id="userBadge" style="display:none;"></span></div>
+      <div class="header-actions">
+        <button class="pause-btn" id="pauseBtn" onclick="pauseAndNotify()">⏸️ 暫離 / 儲存進度</button>
+        <button class="reset-btn" onclick="logoutSession()">鎖定離開</button>
+      </div>
     </div>
     <div class="stepper">
       <div class="step active" id="step-1">1. 基本條件</div>
       <div class="step" id="step-2">2. 親密人格</div>
       <div class="step" id="step-3">3. 現實家庭</div>
-      <div class="step" id="step-4">4. 紅隊視覺</div>
+      <div class="step" id="step-4">4. 防歪視覺</div>
       <div class="step" id="step-5">5. 終極許願稿</div>
     </div>
   </header>
 
-  <!-- 對話訊息區 -->
   <main id="chatContainer"></main>
 
-  <!-- 底部輸入區 -->
   <footer>
     <div class="input-wrap">
       <textarea id="userInput" rows="1" placeholder="輸入你的回答（Enter 送出，Shift+Enter 換行）..." onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
@@ -326,41 +362,165 @@
   </footer>
 
   <script>
-    // 已填入你的 Google Apps Script 部署網址
     const GAS_URL = "https://script.google.com/macros/s/AKfycby6ZB804IDHIQ0hmFVSHDWSLb_9NOiKnV8TE-BW_qJBlbnMBQF25n181zE8ze3UgEjL/exec";
 
+    let currentAccessCode = "";
+    let currentFilePassword = "";
     let sessionId = "";
     let userName = "";
-    let accessCode = "";
-    let chatHistory = []; // 儲存完整對話陣列 [{role: 'user'|'model', text: '...'}]
+    let currentPct = 5;
+    let chatHistory = [];
     let isLoading = false;
 
-    function startSession() {
-      userName = document.getElementById("userNameInput").value.trim();
-      accessCode = document.getElementById("accessCodeInput").value.trim();
-      const mode = document.getElementById("startMode").value;
-
-      if (!userName || !accessCode) {
-        alert("請填寫稱呼與團隊通行碼。");
-        return;
-      }
-
-      // 產生唯一訪談編號
-      sessionId = "SES-" + Date.now().toString(36).toUpperCase();
-      document.getElementById("loginOverlay").style.display = "none";
-
-      // 根據選擇的啟動方式發送第一則觸發訊息
-      const initialPrompt = mode === "interview"
-        ? "你好，我想拜月老求姻緣，請依照 22 階段 SOP 啟動訪談，從第一題開始問我。"
-        : "你好，我已經寫好一份月老許願條件草稿，請先幫我做一輪紅隊抓漏洞，我接下來會把草稿貼給你。";
-
-      sendSystemTrigger(initialPrompt);
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btnEl.classList.add("active");
+      document.getElementById(`tab-${tabName}`).classList.add("active");
     }
 
-    function resetSession() {
-      if (confirm("確定要清除目前對話並重新開始一場新的審查嗎？")) {
+    // 1. 首次啟用並綁定保密密碼
+    async function handleActivate() {
+      const code = document.getElementById("actCode").value.trim();
+      const pwd = document.getElementById("actPwd").value.trim();
+      const name = document.getElementById("actName").value.trim();
+      const mode = document.getElementById("startMode").value;
+
+      if (!code || !pwd || !name) return alert("請完整填寫通行金鑰、自設保密密碼與稱呼。");
+
+      const btn = document.getElementById("btnActivate");
+      btn.disabled = true;
+      btn.textContent = "正在驗證與建立專屬檔案...";
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "activate", accessCode: code, filePassword: pwd, userName: name })
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          currentAccessCode = code;
+          currentFilePassword = pwd;
+          sessionId = data.sessionId;
+          userName = data.userName;
+          currentPct = 5;
+
+          enterChatRoom();
+
+          const initialPrompt = mode === "interview"
+            ? "你好，我想拜月老求姻緣，請依照 22 階段 SOP 啟動許願防歪健檢，從第一題開始問我。"
+            : "你好，我已經寫好一份月老許願條件草稿，請先幫我做一輪許願防歪健檢，我接下來會把草稿貼給你。";
+          chatHistory.push({ role: "user", text: initialPrompt });
+          await callBackend();
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("連線失敗：" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "啟用並建立專屬檔案";
+      }
+    }
+
+    // 2. 接續上次進度
+    async function handleResume() {
+      const code = document.getElementById("resCode").value.trim();
+      const pwd = document.getElementById("resPwd").value.trim();
+      if (!code || !pwd) return alert("請輸入通行金鑰與自設的保密密碼。");
+
+      const btn = document.getElementById("btnResume");
+      btn.disabled = true;
+      btn.textContent = "正在解密並還原歷史紀錄...";
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "resume", accessCode: code, filePassword: pwd })
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          currentAccessCode = code;
+          currentFilePassword = pwd;
+          sessionId = data.sessionId;
+          userName = data.userName;
+          currentPct = data.pct || 5;
+          chatHistory = data.history || [];
+
+          enterChatRoom();
+          updateStepper(data.stage || 1);
+
+          chatHistory.forEach((msg, idx) => {
+            if (idx === 0 && msg.role === "user") return;
+            appendMessage(msg.role, msg.text);
+          });
+
+          if (chatHistory.length === 0) {
+            const initialPrompt = "你好，我想拜月老求姻緣，請依照 22 階段 SOP 啟動許願防歪健檢，從第一題開始問我。";
+            chatHistory.push({ role: "user", text: initialPrompt });
+            await callBackend();
+          }
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("連線失敗：" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "解鎖並接續上次進度";
+      }
+    }
+
+    // 3. 點擊「暫離 / 儲存進度」觸發 LINE 雙向提醒
+    async function pauseAndNotify() {
+      if (!currentAccessCode) return;
+      const btn = document.getElementById("pauseBtn");
+      btn.disabled = true;
+      btn.textContent = "發送進度備忘中...";
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "pause",
+            accessCode: currentAccessCode,
+            filePassword: currentFilePassword,
+            pct: currentPct
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          alert(`✅ 目前進度（${currentPct}%）已儲存！\n系統已同步傳送備忘提醒至您的 LINE 聊天室，您現在可以安心關閉視窗。`);
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("暫離通知發送失敗：" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⏸️ 暫離 / 儲存進度";
+      }
+    }
+
+    function enterChatRoom() {
+      document.getElementById("loginOverlay").style.display = "none";
+      const badge = document.getElementById("userBadge");
+      badge.textContent = `${userName} (${currentAccessCode.toUpperCase()})`;
+      badge.style.display = "inline-block";
+    }
+
+    function logoutSession() {
+      if (confirm("確定要鎖定並離開目前畫面嗎？（建議先按左側「暫離 / 儲存進度」讓 LINE 傳送備忘提醒給您）")) {
         chatHistory = [];
+        currentAccessCode = "";
+        currentFilePassword = "";
         document.getElementById("chatContainer").innerHTML = "";
+        document.getElementById("userBadge").style.display = "none";
         updateStepper(1);
         document.getElementById("loginOverlay").style.display = "flex";
       }
@@ -384,7 +544,6 @@
       bubble.className = "bubble";
 
       if (role === "model") {
-        // 加上右上角一鍵複製按鈕
         const copyBtn = document.createElement("button");
         copyBtn.className = "copy-btn";
         copyBtn.textContent = "複製內容";
@@ -412,7 +571,7 @@
       const typing = document.createElement("div");
       typing.id = "typingIndicator";
       typing.className = "typing";
-      typing.textContent = "月老審查師正在分析條件與比對漏洞庫...";
+      typing.textContent = "便利屋駐店健檢師正在分析條件與比對防歪庫...";
       container.appendChild(typing);
       container.scrollTop = container.scrollHeight;
     }
@@ -420,11 +579,6 @@
     function hideTyping() {
       const el = document.getElementById("typingIndicator");
       if (el) el.remove();
-    }
-
-    async function sendSystemTrigger(triggerText) {
-      chatHistory.push({ role: "user", text: triggerText });
-      await callBackend();
     }
 
     async function sendMessage() {
@@ -452,9 +606,9 @@
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            sessionId: sessionId,
-            userName: userName,
-            accessCode: accessCode,
+            action: "chat",
+            accessCode: currentAccessCode,
+            filePassword: currentFilePassword,
             history: chatHistory
           })
         });
@@ -466,16 +620,13 @@
           chatHistory.push({ role: "model", text: data.reply });
           appendMessage("model", data.reply);
           if (data.stage) updateStepper(data.stage);
+          if (data.pct) currentPct = data.pct;
         } else {
           appendMessage("model", `⚠️ **發生錯誤**：${data.message}`);
-          // 若通行碼錯誤，允許重新整理登入
-          if (data.message.includes("通行碼")) {
-            setTimeout(() => { document.getElementById("loginOverlay").style.display = "flex"; }, 1500);
-          }
         }
       } catch (err) {
         hideTyping();
-        appendMessage("model", `⚠️ **連線異常**：無法連接至後端伺服器（${err.message}）。請確認網路狀態或 Apps Script 部署權限。`);
+        appendMessage("model", `⚠️ **連線異常**：無法連接至後端伺服器（${err.message}）。`);
       } finally {
         isLoading = false;
         document.getElementById("sendBtn").disabled = false;
