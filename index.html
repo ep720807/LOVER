@@ -156,6 +156,42 @@
       border-radius: 8px;
       font-size: 14.5px;
     }
+
+    /* 通行金鑰 YL- 前綴輸入群組 */
+    .code-input-group {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .code-input-group:focus-within {
+      border-color: var(--primary);
+    }
+    .code-prefix {
+      background: #f5e6e6;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 9px 12px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      user-select: none;
+      letter-spacing: 0.5px;
+    }
+    .code-input-group input[type="text"] {
+      border: none;
+      border-radius: 0;
+      flex: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .code-input-group input[type="text"]:focus {
+      outline: none;
+    }
+
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
 
     /* 18 歲強制確認區塊 */
@@ -326,8 +362,11 @@
       <!-- 分頁 1：首次啟用 -->
       <div id="tab-activate" class="tab-panel active">
         <div class="form-group">
-          <label>一次性通行金鑰（由 LINE 官方帳號取得）</label>
-          <input type="text" id="actCode" placeholder="例如：YL-8K92P4">
+          <label>一次性通行金鑰（僅需輸入後方 6 碼英數字）</label>
+          <div class="code-input-group">
+            <span class="code-prefix">YL-</span>
+            <input type="text" id="actCode" maxlength="9" placeholder="例如：8K92P4">
+          </div>
         </div>
         <div class="form-group">
           <label>設定您的個人保密密碼（至少 4 碼）</label>
@@ -361,8 +400,11 @@
       <!-- 分頁 2：接續進度 -->
       <div id="tab-resume" class="tab-panel">
         <div class="form-group">
-          <label>您的專屬通行金鑰</label>
-          <input type="text" id="resCode" placeholder="請輸入當初使用的通行金鑰">
+          <label>您的專屬通行金鑰（僅需輸入後方 6 碼英數字）</label>
+          <div class="code-input-group">
+            <span class="code-prefix">YL-</span>
+            <input type="text" id="resCode" maxlength="9" placeholder="例如：8K92P4">
+          </div>
         </div>
         <div class="form-group">
           <label>您自設的個人保密密碼</label>
@@ -412,6 +454,13 @@
     let chatHistory = [];
     let isLoading = false;
 
+    // 自動正規化通行金鑰（無論只輸入後 6 碼或貼上完整 YL-XXXXXX 皆自動對齊為 YL-XXXXXX）
+    function normalizeAccessCode(rawInput) {
+      let code = (rawInput || "").trim().toUpperCase().replace(/\s+/g, "");
+      code = code.replace(/^YL-?/i, "");
+      return code ? `YL-${code}` : "";
+    }
+
     function switchTab(tabName, btnEl) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -428,7 +477,7 @@
 
     // 1. 首次啟用並綁定保密密碼
     async function handleActivate() {
-      const code = document.getElementById("actCode").value.trim();
+      const code = normalizeAccessCode(document.getElementById("actCode").value);
       const pwd = document.getElementById("actPwd").value.trim();
       const name = document.getElementById("actName").value.trim();
       const mode = document.getElementById("startMode").value;
@@ -481,7 +530,7 @@
 
     // 2. 接續上次進度
     async function handleResume() {
-      const code = document.getElementById("resCode").value.trim();
+      const code = normalizeAccessCode(document.getElementById("resCode").value);
       const pwd = document.getElementById("resPwd").value.trim();
       if (!code || !pwd) return alert("請輸入通行金鑰與自設的保密密碼。");
 
@@ -549,7 +598,8 @@
         });
         const data = await res.json();
         if (data.status === "success") {
-          alert(`✅ 目前進度（${currentPct}%）已儲存！\n系統已同步傳送備忘提醒至您的 LINE 聊天室，您現在可以安心關閉視窗。`);
+          alert(`✅ 目前進度（${currentPct}%）已儲存！
+系統已同步傳送備忘提醒至您的 LINE 聊天室，您現在可以安心關閉視窗。`);
         } else {
           alert(data.message);
         }
