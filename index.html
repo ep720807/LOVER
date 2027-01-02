@@ -1,3 +1,5 @@
+index_v2_2_archive.html
+100%
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -45,20 +47,33 @@
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16.5px; color: var(--primary); }
     .user-badge { font-size: 12.5px; color: var(--muted); background: #f3efec; padding: 4px 10px; border-radius: 20px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .pause-btn {
       background: #fff8eb;
       border: 1px solid var(--gold);
       color: #7c581d;
-      padding: 5px 12px;
+      padding: 5px 10px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
     .pause-btn:hover { background: #faefd9; }
     .pause-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .soft-reset-btn {
+      background: #fdf2f2;
+      border: 1px solid #e5b8b8;
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .soft-reset-btn:hover { background: #fae1e1; }
+    .soft-reset-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .reset-btn {
       background: transparent;
@@ -66,7 +81,7 @@
       color: var(--muted);
       padding: 5px 10px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
     }
     .reset-btn:hover { background: #f3efec; color: var(--text); }
@@ -110,7 +125,7 @@
     .login-card {
       background: var(--card);
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       padding: 24px;
       border-radius: 16px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.18);
@@ -166,9 +181,7 @@
       overflow: hidden;
       background: #fff;
     }
-    .code-input-group:focus-within {
-      border-color: var(--primary);
-    }
+    .code-input-group:focus-within { border-color: var(--primary); }
     .code-prefix {
       background: #f5e6e6;
       color: var(--primary-dark);
@@ -188,25 +201,35 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    .code-input-group input[type="text"]:focus {
-      outline: none;
-    }
+    .code-input-group input[type="text"]:focus { outline: none; }
 
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
 
-    /* 18 歲強制確認區塊 */
-    .age-check-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
+    /* 免責聲明與 18 歲強制確認區塊 */
+    .disclaimer-box {
       background: #fff8eb;
       border: 1px solid #ebd5ad;
       padding: 10px 12px;
       border-radius: 8px;
-      margin: 14px 0 10px 0;
-      cursor: pointer;
+      margin: 12px 0 10px 0;
     }
-    .age-check-box input[type="checkbox"] {
+    .disclaimer-list {
+      font-size: 11.5px;
+      color: #6b5327;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      padding-left: 16px;
+    }
+    .disclaimer-list li { margin-bottom: 3px; }
+    .age-check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      border-top: 1px dashed #e2c794;
+      padding-top: 8px;
+    }
+    .age-check-label input[type="checkbox"] {
       width: 17px;
       height: 17px;
       margin-top: 2px;
@@ -214,11 +237,11 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .age-check-box span {
+    .age-check-label span {
       font-size: 12.5px;
-      color: #5c4318;
+      color: #4a3510;
       line-height: 1.45;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .line-notice {
@@ -280,13 +303,17 @@
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-      padding-top: 36px;
+      padding-top: 38px;
     }
 
-    .copy-btn {
+    .bubble-actions {
       position: absolute;
       top: 8px;
       right: 10px;
+      display: flex;
+      gap: 6px;
+    }
+    .copy-btn, .pdf-btn {
       background: #f5f2ef;
       border: 1px solid var(--border);
       color: var(--muted);
@@ -295,7 +322,13 @@
       border-radius: 5px;
       cursor: pointer;
     }
-    .copy-btn:hover { background: #ebe5df; color: var(--text); }
+    .copy-btn:hover, .pdf-btn:hover { background: #ebe5df; color: var(--text); }
+    .pdf-btn {
+      background: #fff8eb;
+      border-color: var(--gold);
+      color: #7c581d;
+      font-weight: 600;
+    }
 
     .bubble h1, .bubble h2, .bubble h3 { color: var(--primary-dark); margin: 14px 0 8px 0; font-size: 16px; }
     .bubble p { margin-bottom: 10px; }
@@ -381,19 +414,26 @@
           <label>啟動方式</label>
           <select id="startMode">
             <option value="interview">從頭開始（22 階段一問一答引導）</option>
-            <option value="draft">我已有許願草稿，想先直接做許願防歪健檢</option>
+            <option value="draft">我已有許願草稿，想先直接做許願防歪健檢並補齊缺漏</option>
           </select>
         </div>
 
-        <!-- 年滿 18 歲強制確認核取方塊 -->
-        <label class="age-check-box" for="ageCheck">
-          <input type="checkbox" id="ageCheck" onchange="toggleActivateBtn()">
-          <span>我已年滿 18 歲（含）以上，並同意本服務之隱私與使用規範（未滿 18 歲請勿使用）。</span>
-        </label>
+        <!-- 免責聲明、消保法條款與年滿 18 歲強制確認 -->
+        <div class="disclaimer-box">
+          <ul class="disclaimer-list">
+            <li><strong>僅供文字梳理參考</strong>：本系統為語意邏輯防歪工具，不提供實體媒合或背景徵信查證，使用者提供之資訊與交友判斷須自負全責。</li>
+            <li><strong>不保證姻緣結果</strong>：民俗祈願與條件分析僅供參考，不保證必然脫單或遇見特定對象。</li>
+            <li><strong>數位服務規範</strong>：依《消保法》第 19 條第 1 項但書，本服務屬一經提供即為完成之線上數位服務，經同意啟動後不適用七日鑑賞期。</li>
+          </ul>
+          <label class="age-check-label" for="ageCheck">
+            <input type="checkbox" id="ageCheck" onchange="toggleActivateBtn()">
+            <span>我已年滿 18 歲（含）以上，已詳閱並同意上述免責聲明與使用規範。</span>
+          </label>
+        </div>
 
-        <button class="start-btn" id="btnActivate" onclick="handleActivate()" disabled>請先勾選上方年滿 18 歲確認</button>
+        <button class="start-btn" id="btnActivate" onclick="handleActivate()" disabled>請先勾選上方同意確認</button>
         <div class="line-notice">
-          💡 尚未取得通行金鑰？請加入「月老祈願便利屋」LINE 官方帳號並點擊下方選單 <strong>「🔑 申請通行金鑰」</strong>。
+          💡 尚未取得通行金鑰？請加入「月老祈願便利屋」LINE 官方帳號點擊 <strong>「🔑 申請通行金鑰」</strong> 即可自動領取。
         </div>
       </div>
 
@@ -409,7 +449,7 @@
         <div class="form-group">
           <label>您自設的個人保密密碼</label>
           <input type="password" id="resPwd" placeholder="請輸入您設定的保密密碼">
-          <div class="hint">📂 驗證通過後將自動還原您上次中斷前的對話與進度。</div>
+          <div class="hint">📂 驗證通過後將自動還原您上次中斷前的對話與進度（忘記密碼請至 LINE 輸入「忘記密碼」）。</div>
         </div>
         <button class="start-btn" id="btnResume" onclick="handleResume()">解鎖並接續上次進度</button>
       </div>
@@ -422,6 +462,7 @@
       <div class="brand">🏮 月老祈願便利屋 <span class="user-badge" id="userBadge" style="display:none;"></span></div>
       <div class="header-actions">
         <button class="pause-btn" id="pauseBtn" onclick="pauseAndNotify()">⏸️ 暫離 / 儲存進度</button>
+        <button class="soft-reset-btn" id="softResetBtn" onclick="softResetInterview()">🔄 重新評估條件</button>
         <button class="reset-btn" onclick="logoutSession()">鎖定離開</button>
       </div>
     </div>
@@ -438,7 +479,7 @@
 
   <footer>
     <div class="input-wrap">
-      <textarea id="userInput" rows="1" placeholder="輸入你的回答（Enter 送出，Shift+Enter 換行）..." onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+      <textarea id="userInput" rows="1" placeholder="輸入你的回答（隨時可貼入原本的許願草稿加速，Enter 送出）..." onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
       <button id="sendBtn" onclick="sendMessage()">送出</button>
     </div>
   </footer>
@@ -472,10 +513,10 @@
       const checked = document.getElementById("ageCheck").checked;
       const btn = document.getElementById("btnActivate");
       btn.disabled = !checked;
-      btn.textContent = checked ? "啟用並建立專屬檔案" : "請先勾選上方年滿 18 歲確認";
+      btn.textContent = checked ? "同意並建立專屬檔案" : "請先勾選上方同意確認";
     }
 
-    // 1. 首次啟用並綁定保密密碼
+    // 1. 首次啟用並綁定保密密碼（同時支援忘記密碼清除後無縫接續原有歷史紀錄）
     async function handleActivate() {
       const code = normalizeAccessCode(document.getElementById("actCode").value);
       const pwd = document.getElementById("actPwd").value.trim();
@@ -483,7 +524,7 @@
       const mode = document.getElementById("startMode").value;
       const ageConfirmed = document.getElementById("ageCheck").checked;
 
-      if (!ageConfirmed) return alert("請先勾選確認您已年滿 18 歲並同意使用規範。");
+      if (!ageConfirmed) return alert("請先勾選確認您已年滿 18 歲並同意免責與使用規範。");
       if (!code || !pwd || !name) return alert("請完整填寫通行金鑰、自設保密密碼與稱呼。");
 
       const btn = document.getElementById("btnActivate");
@@ -509,15 +550,25 @@
           currentFilePassword = pwd;
           sessionId = data.sessionId;
           userName = data.userName;
-          currentPct = 5;
+          currentPct = data.pct || 5;
 
           enterChatRoom();
 
-          const initialPrompt = mode === "interview"
-            ? "你好，我想拜月老求姻緣，請依照 22 階段 SOP 啟動許願防歪健檢，從第一題開始問我。"
-            : "你好，我已經寫好一份月老許願條件草稿，請先幫我做一輪許願防歪健檢，我接下來會把草稿貼給你。";
-          chatHistory.push({ role: "user", text: initialPrompt });
-          await callBackend();
+          if (data.restored && data.history && data.history.length > 0) {
+            chatHistory = data.history;
+            updateStepper(data.stage || 1);
+            chatHistory.forEach((msg, idx) => {
+              if (idx === 0 && msg.role === "user") return;
+              appendMessage(msg.role, msg.text);
+            });
+            alert("✅ 新密碼已綁定成功，並已為您完整還原原本的訪談進度與作答紀錄！");
+          } else {
+            const initialPrompt = mode === "interview"
+              ? "你好，我想拜月老求姻緣，請依照 22 階段 SOP 啟動許願防歪健檢，從第一題開始問我。"
+              : "你好，我已經寫好一份月老許願條件草稿，請先幫我做一輪許願防歪健檢，吸收我已寫清楚的項目，並從第一個模糊或空白階段開始一題一題幫我補坑。";
+            chatHistory.push({ role: "user", text: initialPrompt });
+            await callBackend();
+          }
         } else {
           alert(data.message);
         }
@@ -578,7 +629,7 @@
       }
     }
 
-    // 3. 點擊「暫離 / 儲存進度」觸發 LINE 雙向提醒
+    // 3. 點擊「暫離 / 儲存進度」觸發 LINE 備忘提醒
     async function pauseAndNotify() {
       if (!currentAccessCode) return;
       const btn = document.getElementById("pauseBtn");
@@ -611,6 +662,22 @@
       }
     }
 
+    // 4. 軟體重設（作廢舊條件從第 1 題重新開始，但累計對話輪數照算不歸零）
+    async function softResetInterview() {
+      if (isLoading || !currentAccessCode) return;
+      const ok = confirm(
+        "確定要作廢先前填寫的所有條件，從第 1 題重新開始嗎？
+
+（注意：為維持系統公平性，您已使用的對話輪數將會繼續累計，不會歸零喔！）"
+      );
+      if (!ok) return;
+
+      const resetCmd = "[SOFT_RESET] 我要作廢先前所有條件，請忽略上面的舊回答，從第 1 階段第一題重新開始問我。";
+      appendMessage("user", "🔄 我想作廢先前的條件，從第 1 題重新開始評估。");
+      chatHistory.push({ role: "user", text: resetCmd });
+      await callBackend();
+    }
+
     function enterChatRoom() {
       document.getElementById("loginOverlay").style.display = "none";
       const badge = document.getElementById("userBadge");
@@ -639,6 +706,44 @@
       }
     }
 
+    // 瀏覽器原生零 Token 成本匯出／列印 PDF 規格書
+    function exportReportToPdf(markdownText) {
+      const htmlBody = marked.parse(markdownText);
+      const printWin = window.open("", "_blank", "width=850,height=900");
+      if (!printWin) return alert("請允許瀏覽器開啟彈出視窗以匯出 PDF 規格書！");
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="zh-TW">
+        <head>
+          <meta charset="UTF-8">
+          <title>月老祈願便利屋｜正式許願規格書 - ${userName}</title>
+          <style>
+            body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #2d2926; padding: 32px; line-height: 1.7; max-width: 780px; margin: auto; }
+            .doc-header { border-bottom: 3px solid #b83b3b; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .doc-title { font-size: 22px; font-weight: 700; color: #b83b3b; }
+            .doc-meta { font-size: 12px; color: #78716c; }
+            h1, h2, h3 { color: #8f2929; margin-top: 18px; margin-bottom: 8px; border-left: 4px solid #c89d54; padding-left: 10px; }
+            ul, ol { margin-left: 22px; margin-bottom: 12px; }
+            li { margin-bottom: 4px; }
+            blockquote { background: #fff8eb; border-left: 4px solid #c89d54; padding: 10px 14px; margin: 12px 0; }
+            .doc-footer { margin-top: 30px; padding-top: 12px; border-top: 1px dashed #ccc; font-size: 11px; color: #78716c; text-align: center; }
+            @media print { body { padding: 10px; } }
+          </style>
+        </head>
+        <body>
+          <div class="doc-header">
+            <div class="doc-title">🏮 月老祈願便利屋｜正式許願規格書</div>
+            <div class="doc-meta">祈願人：${userName} ｜ 金鑰：${currentAccessCode}</div>
+          </div>
+          ${htmlBody}
+          <div class="doc-footer">本文件由「月老祈願便利屋」22 階段防歪健檢系統生成，僅供個人參拜祈願與自我釐清參考。</div>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
     function appendMessage(role, text) {
       const container = document.getElementById("chatContainer");
       const row = document.createElement("div");
@@ -648,15 +753,42 @@
       bubble.className = "bubble";
 
       if (role === "model") {
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "bubble-actions";
+
+        // 若為最終許願稿（包含「正式月老許願稿」標題），額外提供「只複製許願稿」與「匯出 PDF」按鈕
+        if (text.includes("正式月老許願稿")) {
+          const wishOnlyBtn = document.createElement("button");
+          wishOnlyBtn.className = "pdf-btn";
+          wishOnlyBtn.textContent = "📋 只複製許願稿";
+          wishOnlyBtn.onclick = () => {
+            const parts = text.split(/###\s*3\.\s*正式月老許願稿/);
+            const targetText = parts.length > 1 ? ("正式月老許願稿
+" + parts[1].trim()) : text;
+            navigator.clipboard.writeText(targetText);
+            wishOnlyBtn.textContent = "已複製許願稿 ✓";
+            setTimeout(() => { wishOnlyBtn.textContent = "📋 只複製許願稿"; }, 2000);
+          };
+          actionsDiv.appendChild(wishOnlyBtn);
+
+          const pdfBtn = document.createElement("button");
+          pdfBtn.className = "pdf-btn";
+          pdfBtn.textContent = "📄 匯出 / 列印 PDF";
+          pdfBtn.onclick = () => exportReportToPdf(text);
+          actionsDiv.appendChild(pdfBtn);
+        }
+
         const copyBtn = document.createElement("button");
         copyBtn.className = "copy-btn";
-        copyBtn.textContent = "複製內容";
+        copyBtn.textContent = "複製全文";
         copyBtn.onclick = () => {
           navigator.clipboard.writeText(text);
           copyBtn.textContent = "已複製 ✓";
-          setTimeout(() => { copyBtn.textContent = "複製內容"; }, 1800);
+          setTimeout(() => { copyBtn.textContent = "複製全文"; }, 1800);
         };
-        bubble.appendChild(copyBtn);
+        actionsDiv.appendChild(copyBtn);
+
+        bubble.appendChild(actionsDiv);
 
         const contentDiv = document.createElement("div");
         contentDiv.innerHTML = marked.parse(text);
@@ -726,10 +858,17 @@
           if (data.stage) updateStepper(data.stage);
           if (data.pct) currentPct = data.pct;
         } else {
-          appendMessage("model", `⚠️ **發生錯誤**：${data.message}`);
+          // 若後端回傳錯誤（如速率過快或 API 塞車），把剛才預先推入的最後一則 user 訊息抽回，避免重複堆疊
+          if (chatHistory.length > 0 && chatHistory[chatHistory.length - 1].role === "user") {
+            chatHistory.pop();
+          }
+          appendMessage("model", `⚠️ **提醒**：${data.message}`);
         }
       } catch (err) {
         hideTyping();
+        if (chatHistory.length > 0 && chatHistory[chatHistory.length - 1].role === "user") {
+          chatHistory.pop();
+        }
         appendMessage("model", `⚠️ **連線異常**：無法連接至後端伺服器（${err.message}）。`);
       } finally {
         isLoading = false;
@@ -752,3 +891,4 @@
   </script>
 </body>
 </html>
+目前顯示的是「index_v2_2_archive.html」。
