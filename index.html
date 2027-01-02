@@ -1,5 +1,3 @@
-index_v2_2_archive.html
-100%
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -495,7 +493,6 @@ index_v2_2_archive.html
     let chatHistory = [];
     let isLoading = false;
 
-    // 自動正規化通行金鑰（無論只輸入後 6 碼或貼上完整 YL-XXXXXX 皆自動對齊為 YL-XXXXXX）
     function normalizeAccessCode(rawInput) {
       let code = (rawInput || "").trim().toUpperCase().replace(/\s+/g, "");
       code = code.replace(/^YL-?/i, "");
@@ -516,7 +513,6 @@ index_v2_2_archive.html
       btn.textContent = checked ? "同意並建立專屬檔案" : "請先勾選上方同意確認";
     }
 
-    // 1. 首次啟用並綁定保密密碼（同時支援忘記密碼清除後無縫接續原有歷史紀錄）
     async function handleActivate() {
       const code = normalizeAccessCode(document.getElementById("actCode").value);
       const pwd = document.getElementById("actPwd").value.trim();
@@ -579,7 +575,6 @@ index_v2_2_archive.html
       }
     }
 
-    // 2. 接續上次進度
     async function handleResume() {
       const code = normalizeAccessCode(document.getElementById("resCode").value);
       const pwd = document.getElementById("resPwd").value.trim();
@@ -629,7 +624,6 @@ index_v2_2_archive.html
       }
     }
 
-    // 3. 點擊「暫離 / 儲存進度」觸發 LINE 備忘提醒
     async function pauseAndNotify() {
       if (!currentAccessCode) return;
       const btn = document.getElementById("pauseBtn");
@@ -649,8 +643,7 @@ index_v2_2_archive.html
         });
         const data = await res.json();
         if (data.status === "success") {
-          alert(`✅ 目前進度（${currentPct}%）已儲存！
-系統已同步傳送備忘提醒至您的 LINE 聊天室，您現在可以安心關閉視窗。`);
+          alert("✅ 目前進度（" + currentPct + "%）已儲存！\n系統已同步傳送備忘提醒至您的 LINE 聊天室，您現在可以安心關閉視窗。");
         } else {
           alert(data.message);
         }
@@ -662,14 +655,9 @@ index_v2_2_archive.html
       }
     }
 
-    // 4. 軟體重設（作廢舊條件從第 1 題重新開始，但累計對話輪數照算不歸零）
     async function softResetInterview() {
       if (isLoading || !currentAccessCode) return;
-      const ok = confirm(
-        "確定要作廢先前填寫的所有條件，從第 1 題重新開始嗎？
-
-（注意：為維持系統公平性，您已使用的對話輪數將會繼續累計，不會歸零喔！）"
-      );
+      const ok = confirm("確定要作廢先前填寫的所有條件，從第 1 題重新開始嗎？\n\n（注意：為維持系統公平性，您已使用的對話輪數將會繼續累計，不會歸零喔！）");
       if (!ok) return;
 
       const resetCmd = "[SOFT_RESET] 我要作廢先前所有條件，請忽略上面的舊回答，從第 1 階段第一題重新開始問我。";
@@ -706,7 +694,6 @@ index_v2_2_archive.html
       }
     }
 
-    // 瀏覽器原生零 Token 成本匯出／列印 PDF 規格書
     function exportReportToPdf(markdownText) {
       const htmlBody = marked.parse(markdownText);
       const printWin = window.open("", "_blank", "width=850,height=900");
@@ -756,15 +743,13 @@ index_v2_2_archive.html
         const actionsDiv = document.createElement("div");
         actionsDiv.className = "bubble-actions";
 
-        // 若為最終許願稿（包含「正式月老許願稿」標題），額外提供「只複製許願稿」與「匯出 PDF」按鈕
         if (text.includes("正式月老許願稿")) {
           const wishOnlyBtn = document.createElement("button");
           wishOnlyBtn.className = "pdf-btn";
           wishOnlyBtn.textContent = "📋 只複製許願稿";
           wishOnlyBtn.onclick = () => {
             const parts = text.split(/###\s*3\.\s*正式月老許願稿/);
-            const targetText = parts.length > 1 ? ("正式月老許願稿
-" + parts[1].trim()) : text;
+            const targetText = parts.length > 1 ? ("正式月老許願稿\n" + parts[1].trim()) : text;
             navigator.clipboard.writeText(targetText);
             wishOnlyBtn.textContent = "已複製許願稿 ✓";
             setTimeout(() => { wishOnlyBtn.textContent = "📋 只複製許願稿"; }, 2000);
@@ -858,7 +843,6 @@ index_v2_2_archive.html
           if (data.stage) updateStepper(data.stage);
           if (data.pct) currentPct = data.pct;
         } else {
-          // 若後端回傳錯誤（如速率過快或 API 塞車），把剛才預先推入的最後一則 user 訊息抽回，避免重複堆疊
           if (chatHistory.length > 0 && chatHistory[chatHistory.length - 1].role === "user") {
             chatHistory.pop();
           }
@@ -891,4 +875,3 @@ index_v2_2_archive.html
   </script>
 </body>
 </html>
-目前顯示的是「index_v2_2_archive.html」。
